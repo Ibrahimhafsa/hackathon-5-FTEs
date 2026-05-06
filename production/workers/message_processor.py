@@ -289,12 +289,15 @@ class UnifiedMessageProcessor:
                     "message_id": response_message_id,
                     "ticket_id": agent_response.ticket_id,
                     "customer_id": customer_id,
+                    "customer_identifier": customer_identifier,
+                    "customer_name": customer_name,
                     "conversation_id": conversation_id,
                     "channel": channel,
                     "message": agent_response.message,
                     "sentiment_detected": agent_response.sentiment_detected,
                     "issue_type": agent_response.issue_type,
-                    "tools_used": agent_response.tools_used
+                    "tools_used": agent_response.tools_used,
+                    "sent_at": datetime.utcnow().isoformat()
                 }
 
                 await self.producer.send_agent_response(
