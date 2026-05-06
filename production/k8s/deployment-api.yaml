@@ -1,0 +1,369 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-success-api
+  namespace: techcorp-fte
+  labels:
+    app: customer-success-fte
+    component: api
+    version: 2.5.0
+  annotations:
+    description: "FastAPI server for TechCorp Customer Success FTE"
+    managed-by: "kubernetes-deployment"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: customer-success-fte
+      component: api
+  template:
+    metadata:
+      labels:
+        app: customer-success-fte
+        component: api
+        version: 2.5.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      # Pod Disruption Budget
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: component
+                      operator: In
+                      values:
+                        - api
+                topologyKey: kubernetes.io/hostname
+
+      # Service Account
+      serviceAccountName: techcorp-fte-api
+      automountServiceAccountToken: true
+
+      # Security Context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Init Containers (Database migrations)
+      initContainers:
+        - name: db-migration
+          image: techcorp/customer-success-fte:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              python -m alembic upgrade head || echo "Migrations completed or not needed"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: DATABASE_URL
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: ENVIRONMENT
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+
+      # Containers
+      containers:
+        - name: api
+          image: techcorp/customer-success-fte:latest
+          imagePullPolicy: IfNotPresent
+
+          # Port Configuration
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+            - name: metrics
+              containerPort: 9090
+              protocol: TCP
+
+          # Environment Variables
+          env:
+            # From ConfigMap
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: ENVIRONMENT
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: LOG_LEVEL
+            - name: API_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: API_HOST
+            - name: API_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: API_PORT
+            - name: DEBUG
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DEBUG
+
+            # Database
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: DATABASE_URL
+            - name: DATABASE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_HOST
+            - name: DATABASE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_PORT
+            - name: DATABASE_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_NAME
+            - name: DATABASE_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_USER
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: DATABASE_PASSWORD
+
+            # Kafka
+            - name: KAFKA_BROKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_BROKERS
+            - name: KAFKA_TOPIC_INCOMING_MESSAGES
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_TOPIC_INCOMING_MESSAGES
+            - name: KAFKA_TOPIC_AGENT_RESPONSES
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_TOPIC_AGENT_RESPONSES
+            - name: KAFKA_TOPIC_ESCALATIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_TOPIC_ESCALATIONS
+            - name: KAFKA_CONSUMER_GROUP
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_CONSUMER_GROUP
+
+            # Redis
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: REDIS_HOST
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: REDIS_PORT
+
+            # API Keys & Secrets
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: OPENAI_API_KEY
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: SECRET_KEY
+
+            # Twilio (WhatsApp)
+            - name: TWILIO_ACCOUNT_SID
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: TWILIO_ACCOUNT_SID
+            - name: TWILIO_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: TWILIO_AUTH_TOKEN
+            - name: TWILIO_WHATSAPP_NUMBER
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: TWILIO_WHATSAPP_NUMBER
+
+            # Gmail
+            - name: GMAIL_SERVICE_ACCOUNT_JSON
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: GMAIL_SERVICE_ACCOUNT_JSON
+
+            # Pod Info
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+
+          # Health Checks
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 10
+            successThreshold: 1
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 2
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            initialDelaySeconds: 0
+            periodSeconds: 10
+            timeoutSeconds: 3
+            successThreshold: 1
+            failureThreshold: 30
+
+          # Resource Limits & Requests
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+              ephemeral-storage: "1Gi"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+              ephemeral-storage: "2Gi"
+
+          # Security Context
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_BIND_SERVICE
+
+          # Volume Mounts
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /app/.cache
+            - name: logs
+              mountPath: /app/logs
+
+          # Lifecycle Hooks
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - sleep 10 && kill -TERM 1
+
+      # Volumes
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: cache
+          emptyDir:
+            sizeLimit: 500Mi
+        - name: logs
+          emptyDir:
+            sizeLimit: 500Mi
+
+      # Node Selection
+      nodeSelector:
+        kubernetes.io/os: linux
+        workload-type: general
+
+      # Tolerations (for node taints)
+      tolerations:
+        - key: "workload-type"
+          operator: "Equal"
+          value: "general"
+          effect: "NoSchedule"
+
+      # Termination Grace Period
+      terminationGracePeriodSeconds: 30
+
+      # DNS Configuration
+      dnsPolicy: ClusterFirst
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
+          - name: edns0

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechCorp Customer Success - AI-Powered 24/7 Support</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+      <div class="navbar-content">
+        <div class="navbar-logo">✨ TechCorp Support</div>
+        <ul class="navbar-nav">
+          <li><a href="#support">Get Support</a></li>
+          <li><a href="#channels">Channels</a></li>
+          <li><a href="#status">Check Status</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="support">
+      <div class="hero-content">
+        <h1>Your 24/7 AI Customer Success Partner</h1>
+        <p class="hero-subtitle">
+          Intelligent, instant support powered by advanced AI. Get help in seconds, 
+          not hours. Multi-channel support via Email, WhatsApp, and Web.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" onclick="scrollToForm()">
+            💬 Get Support Now
+          </button>
+          <button class="btn btn-secondary btn-lg" onclick="toggleTicketStatus()">
+            🎫 Check Ticket Status
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHANNELS SECTION -->
+    <section class="channels-section" id="channels">
+      <div class="channels-title">
+        <h2>Choose Your Preferred Channel</h2>
+        <p style="color: var(--text-secondary); font-size: 1.125rem; margin: 0;">
+          Connect with us wherever you're most comfortable
+        </p>
+      </div>
+      
+      <div class="channels-grid">
+        <div class="glass-card channel-card" onclick="selectChannel('email')" style="cursor: pointer;">
+          <div class="channel-card-content">
+            <div class="channel-icon">📧</div>
+            <h3>Email</h3>
+            <p>Send us a detailed message. Perfect for comprehensive issues.</p>
+            <span style="color: var(--accent-blue); font-size: 0.875rem; font-weight: 600;">Select Channel →</span>
+          </div>
+        </div>
+
+        <div class="glass-card channel-card" onclick="selectChannel('whatsapp')" style="cursor: pointer;">
+          <div class="channel-card-content">
+            <div class="channel-icon">💚</div>
+            <h3>WhatsApp</h3>
+            <p>Quick, conversational support. Get instant acknowledgment.</p>
+            <span style="color: var(--accent-blue); font-size: 0.875rem; font-weight: 600;">Select Channel →</span>
+          </div>
+        </div>
+
+        <div class="glass-card channel-card" onclick="selectChannel('web_form')" style="cursor: pointer;">
+          <div class="channel-card-content">
+            <div class="channel-icon">🌐</div>
+            <h3>Web Form</h3>
+            <p>Structured support request with real-time tracking.</p>
+            <span style="color: var(--accent-blue); font-size: 0.875rem; font-weight: 600;">Select Channel →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORM SECTION -->
+    <section class="form-section" id="form-section" style="display: none;">
+      <div style="max-width: 750px; margin: 0 auto; position: relative;">
+        <button onclick="closeForm()" style="position: absolute; top: -45px; right: 0; background: none; border: none; color: var(--text-secondary); font-size: 1.75rem; cursor: pointer; transition: all 0.3s ease; font-weight: 900;" onmouseover="this.style.color='var(--accent-blue)'; this.style.transform='scale(1.2)'" onmouseout="this.style.color='var(--text-secondary)'; this.style.transform='scale(1)'">✕</button>
+        <div class="form-modal" id="formModal"></div>
+      </div>
+    </section>
+
+    <!-- TICKET STATUS MODAL -->
+    <div id="statusModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+      <div class="glass-card" style="max-width: 400px; width: 90%; position: relative;">
+        <button onclick="toggleTicketStatus()" style="position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.color='var(--accent-blue)'" onmouseout="this.style.color='var(--text-secondary)'">✕</button>
+        
+        <h3 style="margin-top: 0;">Check Your Ticket Status</h3>
+        <div class="form-group">
+          <label class="form-label">Enter Your Ticket ID</label>
+          <input type="text" id="ticketIdInput" class="form-input" placeholder="TKT-20260418123456">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; cursor: pointer;" onclick="lookupTicket()">
+          🔍 Find Ticket
+        </button>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#support">Get Help</a></li>
+            <li><a href="#status">Check Status</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Security</a></li>
+            <li><a href="#">Compliance</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 TechCorp. Your 24/7 AI Customer Success Partner. Powered by advanced AI.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script>
+    let currentChannel = null;
+    let formStep = 1;
+    let formData = { name: '', email: '', company: '', subject: '', issue_type: 'bug_report', priority: 'medium', description: '' };
+    let formErrors = {};
+
+    function scrollToForm() { selectChannel('web_form'); }
+    function scrollToElement(id) { const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior: 'smooth' }); }
+    function selectChannel(channel) {
+      currentChannel = channel;
+      formData = { ...formData, channel: channel };
+      renderForm();
+      document.getElementById('form-section').style.display = 'block';
+      scrollToElement('form-section');
+    }
+    function closeForm() {
+      document.getElementById('form-section').style.display = 'none';
+      formStep = 1;
+    }
+    function toggleTicketStatus() {
+      const modal = document.getElementById('statusModal');
+      modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function renderForm() {
+      const modal = document.getElementById('formModal');
+      if (formStep === 1) renderStep1(modal);
+      else if (formStep === 2) renderStep2(modal);
+    }
+
+    function renderStep1(modal) {
+      modal.innerHTML = `
+        <div style="margin-bottom: 2rem;">
+          <h3 style="margin: 0 0 0.5rem 0; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Your Information</h3>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem; font-weight: 500;">Step 1 of 2</p>
+          <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+            <div style="height: 3px; flex: 1; border-radius: 2px; background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-green) 100%);"></div>
+            <div style="height: 3px; flex: 1; border-radius: 2px; background: rgba(255,255,255,0.1);"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.75rem;">
+          <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Full Name *</label>
+          <input type="text" class="form-input" placeholder="John Doe" value="${formData.name}" onchange="updateFormData('name', this.value)" ${formErrors.name ? 'style="border-color: #FF6B6B;"' : ''}>
+          ${formErrors.name ? `<p style="margin: 0.4rem 0 0 0; color: #FF6B6B; font-size: 0.875rem; font-weight: 600;">${formErrors.name}</p>` : ''}
+        </div>
+
+        <div style="margin-bottom: 1.75rem;">
+          <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Email Address *</label>
+          <input type="email" class="form-input" placeholder="john@company.com" value="${formData.email}" onchange="updateFormData('email', this.value)" ${formErrors.email ? 'style="border-color: #FF6B6B;"' : ''}>
+          ${formErrors.email ? `<p style="margin: 0.4rem 0 0 0; color: #FF6B6B; font-size: 0.875rem; font-weight: 600;">${formErrors.email}</p>` : ''}
+        </div>
+
+        <div style="margin-bottom: 1.75rem;">
+          <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Company *</label>
+          <input type="text" class="form-input" placeholder="Your Company" value="${formData.company}" onchange="updateFormData('company', this.value)" ${formErrors.company ? 'style="border-color: #FF6B6B;"' : ''}>
+          ${formErrors.company ? `<p style="margin: 0.4rem 0 0 0; color: #FF6B6B; font-size: 0.875rem; font-weight: 600;">${formErrors.company}</p>` : ''}
+        </div>
+
+        <button class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; cursor: pointer;" onclick="handleNext()">Continue →</button>
+      `;
+    }
+
+    function renderStep2(modal) {
+      modal.innerHTML = `
+        <div style="margin-bottom: 2rem;">
+          <h3 style="margin: 0 0 0.5rem 0; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Describe Your Issue</h3>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem; font-weight: 500;">Step 2 of 2</p>
+          <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+            <div style="height: 3px; flex: 1; border-radius: 2px; background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-green) 100%);"></div>
+            <div style="height: 3px; flex: 1; border-radius: 2px; background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-green) 100%);"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.75rem;">
+          <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Subject *</label>
+          <input type="text" class="form-input" placeholder="Brief description of your issue" value="${formData.subject}" onchange="updateFormData('subject', this.value)" ${formErrors.subject ? 'style="border-color: #FF6B6B;"' : ''}>
+          ${formErrors.subject ? `<p style="margin: 0.4rem 0 0 0; color: #FF6B6B; font-size: 0.875rem; font-weight: 600;">${formErrors.subject}</p>` : ''}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.75rem;">
+          <div>
+            <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Issue Type</label>
+            <select class="form-select" onchange="updateFormData('issue_type', this.value)">
+              <option value="bug_report">Bug Report</option>
+              <option value="how_to_question">How-To Question</option>
+              <option value="feature_request">Feature Request</option>
+              <option value="billing_issue">Billing Issue</option>
+              <option value="security_issue">Security Issue</option>
+              <option value="general_inquiry">General Inquiry</option>
+            </select>
+          </div>
+          <div>
+            <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Priority</label>
+            <select class="form-select" onchange="updateFormData('priority', this.value)">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.75rem;">
+          <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Description *</label>
+          <textarea class="form-textarea" placeholder="Please provide as much detail as possible..." onchange="updateFormData('description', this.value)" ${formErrors.description ? 'style="border-color: #FF6B6B;"' : ''}>${formData.description}</textarea>
+          ${formErrors.description ? `<p style="margin: 0.4rem 0 0 0; color: #FF6B6B; font-size: 0.875rem; font-weight: 600;">${formErrors.description}</p>` : ''}
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button class="btn btn-secondary" style="flex: 1; cursor: pointer;" onclick="handleBack()">← Back</button>
+          <button class="btn btn-primary" style="flex: 1; cursor: pointer;" onclick="handleSubmit()">Submit Request ✓</button>
+        </div>
+      `;
+    }
+
+    function renderSuccess(response) {
+      const modal = document.getElementById('formModal');
+      const ticketId = response.ticket_id || 'TKT-' + Date.now();
+      const estimatedResponse = response.estimated_response || '24 hours';
+      
+      modal.innerHTML = `
+        <div style="text-align: center; padding: 1rem 0;">
+          <div style="font-size: 4.5rem; margin-bottom: 1.5rem; animation: bounce 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 0 40px rgba(34, 211, 238, 0.6)) drop-shadow(0 0 80px rgba(124, 58, 237, 0.3));">✨</div>
+          <h3 style="margin: 0 0 0.5rem 0; background: linear-gradient(135deg, #22C55E 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; font-size: 2.25rem;">Request Submitted!</h3>
+          <p style="color: var(--text-secondary); margin: 0 0 2.5rem 0; font-size: 1.05rem;">Thank you for contacting our support team.</p>
+          
+          <div style="background: rgba(34, 211, 238, 0.08); border: 1.5px solid rgba(34, 211, 238, 0.4); border-radius: 16px; padding: 1.75rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 0 60px rgba(34, 211, 238, 0.25);">
+            <div style="text-align: left;">
+              <p style="margin: 0; color: var(--text-muted); font-size: 0.875rem; font-weight: 600;">Your Ticket ID</p>
+              <p style="margin: 0.25rem 0 0 0; font-family: monospace; font-weight: 800; font-size: 1.35rem; color: var(--accent-blue); text-shadow: 0 0 15px rgba(34, 211, 238, 0.7), 0 0 30px rgba(34, 211, 238, 0.4); letter-spacing: 1px;">${ticketId}</p>
+            </div>
+            <button class="copy-btn" onclick="copyToClipboard('${ticketId}', this)" title="Copy Ticket ID" style="background: transparent; border: none; cursor: pointer; font-size: 1.75rem; transition: all 0.25s ease; color: var(--accent-blue); filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.4));">📋</button>
+          </div>
+
+          <div style="background: rgba(124, 58, 237, 0.08); border: 1.5px solid rgba(124, 58, 237, 0.4); border-radius: 16px; padding: 1.75rem; margin-bottom: 2rem; box-shadow: 0 0 50px rgba(124, 58, 237, 0.15);">
+            <h4 style="margin: 0 0 1.25rem 0; background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-blue) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; font-size: 1.1rem;">What's Next?</h4>
+            <ul style="margin: 0; list-style: none; text-align: left;">
+              <li style="display: flex; align-items: center; gap: 1rem; padding-bottom: 0.7rem;"><span style="color: var(--accent-green); font-weight: 900; font-size: 1.3rem; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));">✓</span><span style="color: var(--text-muted); font-size: 0.95rem;">We've received your request</span></li>
+              <li style="display: flex; align-items: center; gap: 1rem; padding-bottom: 0.7rem;"><span style="color: var(--accent-green); font-weight: 900; font-size: 1.3rem; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));">✓</span><span style="color: var(--text-muted); font-size: 0.95rem;">Our team will review it shortly</span></li>
+              <li style="display: flex; align-items: center; gap: 1rem;"><span style="color: var(--accent-green); font-weight: 900; font-size: 1.3rem; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));">✓</span><span style="color: var(--text-muted); font-size: 0.95rem;">You'll receive updates via email</span></li>
+            </ul>
+          </div>
+
+          <button class="btn btn-primary" style="width: 100%; cursor: pointer;" onclick="submitAnother()">Submit Another Request</button>
+        </div>
+      `;
+    }
+
+    function updateFormData(field, value) { formData[field] = value; if (formErrors[field]) delete formErrors[field]; }
+    function validateStep1() {
+      formErrors = {};
+      if (!formData.name.trim()) formErrors.name = 'Name is required';
+      if (!formData.email.trim()) formErrors.email = 'Email is required';
+      else if (!isValidEmail(formData.email)) formErrors.email = 'Invalid email address';
+      if (!formData.company.trim()) formErrors.company = 'Company is required';
+      return Object.keys(formErrors).length === 0;
+    }
+    function validateStep2() {
+      formErrors = {};
+      if (!formData.subject.trim()) formErrors.subject = 'Subject is required';
+      if (!formData.description.trim()) formErrors.description = 'Description is required';
+      else if (formData.description.trim().length < 10) formErrors.description = 'Description must be at least 10 characters';
+      return Object.keys(formErrors).length === 0;
+    }
+    function isValidEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+    function handleNext() { if (validateStep1()) { setStep(2); renderForm(); } else { renderForm(); } }
+    function handleBack() { formStep = 1; renderForm(); }
+    async function handleSubmit() {
+      if (!validateStep2()) { renderForm(); return; }
+      try {
+        const response = await fetch('/api/forms/support', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customer_name: formData.name, customer_email: formData.email, company: formData.company, subject: formData.subject, issue_type: formData.issue_type, priority: formData.priority, description: formData.description, channel: currentChannel || 'web_form' }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Failed to submit request');
+        renderSuccess(data);
+      } catch (error) {
+        const modal = document.getElementById('formModal');
+        modal.innerHTML = `<div style="text-align: center;"><div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div><h3>Something went wrong</h3><p style="color: var(--text-secondary); margin-bottom: 1.5rem;">${error.message}</p><button class="btn btn-primary" style="width: 100%; cursor: pointer;" onclick="renderForm()">Try Again</button></div>`;
+      }
+    }
+    function setStep(s) { formStep = s; }
+    function submitAnother() { formStep = 1; formData = { name: '', email: '', company: '', subject: '', issue_type: 'bug_report', priority: 'medium', description: '' }; formErrors = {}; renderForm(); }
+    function copyToClipboard(text, element) { navigator.clipboard.writeText(text).then(() => { element.textContent = '✓'; setTimeout(() => { element.textContent = '📋'; }, 2000); }); }
+    function lookupTicket() { const id = document.getElementById('ticketIdInput').value; if (!id) { alert('Please enter a ticket ID'); return; } alert(`Looking up ticket: ${id}\n\nThis would connect to your backend ticket lookup API.`); }
+
+    document.addEventListener('DOMContentLoaded', () => { renderForm(); });
+  </script>
+
+  <style>
+    @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+  </style>
+</body>
+</html>

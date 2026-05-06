@@ -1,0 +1,154 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: customer-success-ingress
+  namespace: techcorp-fte
+  labels:
+    app: customer-success-fte
+    component: ingress
+    version: 2.5.0
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    description: "Ingress for TechCorp Customer Success FTE API"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.techcorp.com
+        - webhooks.techcorp.com
+      secretName: techcorp-fte-tls
+  rules:
+    # API Endpoints
+    - host: api.techcorp.com
+      http:
+        paths:
+          # Health Check
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+          # Metrics
+          - path: /metrics
+            pathType: Prefix
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+          # Status
+          - path: /status
+            pathType: Exact
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+          # API Routes
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+          # Support Form
+          - path: /support
+            pathType: Prefix
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+    # Webhook Endpoints
+    - host: webhooks.techcorp.com
+      http:
+        paths:
+          # Gmail Webhook
+          - path: /webhooks/gmail
+            pathType: Exact
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+          # WhatsApp Webhook
+          - path: /webhooks/whatsapp
+            pathType: Exact
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+    # Root domain
+    - host: techcorp.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: customer-success-api
+                port:
+                  number: 80
+
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: techcorp-fte-cert
+  namespace: techcorp-fte
+  labels:
+    app: customer-success-fte
+    version: 2.5.0
+spec:
+  secretName: techcorp-fte-tls
+  duration: 2160h # 90d
+  renewBefore: 720h # 30d
+  commonName: api.techcorp.com
+  dnsNames:
+    - api.techcorp.com
+    - webhooks.techcorp.com
+    - techcorp.com
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+  labels:
+    app: customer-success-fte
+    version: 2.5.0
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: admin@techcorp.com
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+      - http01:
+          ingress:
+            class: nginx

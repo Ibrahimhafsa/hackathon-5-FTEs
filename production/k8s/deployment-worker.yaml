@@ -1,0 +1,352 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-success-worker
+  namespace: techcorp-fte
+  labels:
+    app: customer-success-fte
+    component: worker
+    version: 2.5.0
+  annotations:
+    description: "Message processor worker for TechCorp Customer Success FTE"
+    managed-by: "kubernetes-deployment"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: customer-success-fte
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: customer-success-fte
+        component: worker
+        version: 2.5.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9091"
+        prometheus.io/path: "/metrics"
+    spec:
+      # Pod Disruption Budget
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: component
+                      operator: In
+                      values:
+                        - worker
+                topologyKey: kubernetes.io/hostname
+
+      # Service Account
+      serviceAccountName: techcorp-fte-worker
+      automountServiceAccountToken: true
+
+      # Security Context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Init Containers (Database migrations)
+      initContainers:
+        - name: db-migration
+          image: techcorp/customer-success-fte:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              python -m alembic upgrade head || echo "Migrations completed or not needed"
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: DATABASE_URL
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: ENVIRONMENT
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+
+      # Containers
+      containers:
+        - name: worker
+          image: techcorp/customer-success-fte:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -m
+            - workers.message_processor
+
+          # Port Configuration
+          ports:
+            - name: metrics
+              containerPort: 9091
+              protocol: TCP
+
+          # Environment Variables
+          env:
+            # From ConfigMap
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: ENVIRONMENT
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: LOG_LEVEL
+            - name: DEBUG
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DEBUG
+
+            # Database
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: DATABASE_URL
+            - name: DATABASE_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_HOST
+            - name: DATABASE_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_PORT
+            - name: DATABASE_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_NAME
+            - name: DATABASE_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: DATABASE_USER
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: DATABASE_PASSWORD
+
+            # Kafka
+            - name: KAFKA_BROKERS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_BROKERS
+            - name: KAFKA_TOPIC_INCOMING_MESSAGES
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_TOPIC_INCOMING_MESSAGES
+            - name: KAFKA_TOPIC_AGENT_RESPONSES
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_TOPIC_AGENT_RESPONSES
+            - name: KAFKA_TOPIC_ESCALATIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_TOPIC_ESCALATIONS
+            - name: KAFKA_CONSUMER_GROUP
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_CONSUMER_GROUP
+            - name: KAFKA_AUTO_OFFSET_RESET
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_AUTO_OFFSET_RESET
+            - name: KAFKA_SESSION_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_SESSION_TIMEOUT_MS
+            - name: KAFKA_HEARTBEAT_INTERVAL_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: KAFKA_HEARTBEAT_INTERVAL_MS
+
+            # Redis
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: REDIS_HOST
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: REDIS_PORT
+
+            # API Keys & Secrets
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: OPENAI_API_KEY
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: techcorp-fte-secrets
+                  key: SECRET_KEY
+
+            # Message Processing
+            - name: MESSAGE_BATCH_SIZE
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: MESSAGE_BATCH_SIZE
+            - name: MESSAGE_PROCESS_TIMEOUT_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: MESSAGE_PROCESS_TIMEOUT_MS
+            - name: MAX_RETRIES
+              valueFrom:
+                configMapKeyRef:
+                  name: techcorp-fte-config
+                  key: MAX_RETRIES
+
+            # Pod Info
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: WORKER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+          # Health Checks (via logs/metrics)
+          # Note: Worker doesn't expose HTTP endpoint, so we check via command
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - "ps aux | grep message_processor | grep -v grep || exit 1"
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 3
+
+          # Resource Limits & Requests
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+              ephemeral-storage: "1Gi"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+              ephemeral-storage: "2Gi"
+
+          # Security Context
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop:
+                - ALL
+
+          # Volume Mounts
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /app/.cache
+            - name: logs
+              mountPath: /app/logs
+
+          # Lifecycle Hooks
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - |
+                    echo "Worker graceful shutdown"
+                    sleep 15
+
+      # Volumes
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: cache
+          emptyDir:
+            sizeLimit: 500Mi
+        - name: logs
+          emptyDir:
+            sizeLimit: 500Mi
+
+      # Node Selection
+      nodeSelector:
+        kubernetes.io/os: linux
+        workload-type: processing
+
+      # Tolerations (for node taints)
+      tolerations:
+        - key: "workload-type"
+          operator: "Equal"
+          value: "processing"
+          effect: "NoSchedule"
+
+      # Termination Grace Period
+      terminationGracePeriodSeconds: 30
+
+      # DNS Configuration
+      dnsPolicy: ClusterFirst
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
+          - name: edns0

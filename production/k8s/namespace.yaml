@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: techcorp-fte
+  labels:
+    app: customer-success-fte
+    environment: production
+    version: 2.5.0
+  annotations:
+    description: "TechCorp Customer Success 24/7 AI Employee - Production Namespace"
+    managed-by: "kubernetes-deployment"
