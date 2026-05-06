@@ -225,23 +225,35 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.75rem;">
           <div>
             <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Issue Type</label>
-            <select class="form-select" onchange="updateFormData('issue_type', this.value)">
-              <option value="bug_report">Bug Report</option>
-              <option value="how_to_question">How-To Question</option>
-              <option value="feature_request">Feature Request</option>
-              <option value="billing_issue">Billing Issue</option>
-              <option value="security_issue">Security Issue</option>
-              <option value="general_inquiry">General Inquiry</option>
-            </select>
+            <div class="custom-dropdown" id="issueTypeDropdown">
+              <div class="custom-dropdown-trigger" onclick="toggleCustomDropdown('issueTypeDropdown')">
+                <span class="custom-dropdown-value">Bug Report</span>
+                <span class="custom-dropdown-arrow">▼</span>
+              </div>
+              <div class="custom-dropdown-menu" id="issueTypeDropdown-menu" style="display: none;">
+                <div class="custom-dropdown-item" data-value="bug_report" onclick="selectCustomDropdown('issueTypeDropdown', 'bug_report', 'Bug Report')">Bug Report</div>
+                <div class="custom-dropdown-item" data-value="how_to_question" onclick="selectCustomDropdown('issueTypeDropdown', 'how_to_question', 'How-To Question')">How-To Question</div>
+                <div class="custom-dropdown-item" data-value="feature_request" onclick="selectCustomDropdown('issueTypeDropdown', 'feature_request', 'Feature Request')">Feature Request</div>
+                <div class="custom-dropdown-item" data-value="billing_issue" onclick="selectCustomDropdown('issueTypeDropdown', 'billing_issue', 'Billing Issue')">Billing Issue</div>
+                <div class="custom-dropdown-item" data-value="security_issue" onclick="selectCustomDropdown('issueTypeDropdown', 'security_issue', 'Security Issue')">Security Issue</div>
+                <div class="custom-dropdown-item" data-value="general_inquiry" onclick="selectCustomDropdown('issueTypeDropdown', 'general_inquiry', 'General Inquiry')">General Inquiry</div>
+              </div>
+            </div>
           </div>
           <div>
             <label style="display: block; font-weight: 700; margin-bottom: 0.65rem; background: linear-gradient(135deg, #FFFFFF 0%, #22D3EE 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.95rem;">Priority</label>
-            <select class="form-select" onchange="updateFormData('priority', this.value)">
-              <option value="low">Low</option>
-              <option value="medium" selected>Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            <div class="custom-dropdown" id="priorityDropdown">
+              <div class="custom-dropdown-trigger" onclick="toggleCustomDropdown('priorityDropdown')">
+                <span class="custom-dropdown-value">Medium</span>
+                <span class="custom-dropdown-arrow">▼</span>
+              </div>
+              <div class="custom-dropdown-menu" id="priorityDropdown-menu" style="display: none;">
+                <div class="custom-dropdown-item" data-value="low" onclick="selectCustomDropdown('priorityDropdown', 'low', 'Low')">Low</div>
+                <div class="custom-dropdown-item" data-value="medium" onclick="selectCustomDropdown('priorityDropdown', 'medium', 'Medium')">Medium</div>
+                <div class="custom-dropdown-item" data-value="high" onclick="selectCustomDropdown('priorityDropdown', 'high', 'High')">High</div>
+                <div class="custom-dropdown-item" data-value="urgent" onclick="selectCustomDropdown('priorityDropdown', 'urgent', 'Urgent')">Urgent</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -292,6 +304,70 @@
     }
 
     function updateFormData(field, value) { formData[field] = value; if (formErrors[field]) delete formErrors[field]; }
+
+    /* Custom Dropdown Functions */
+    function toggleCustomDropdown(dropdownId) {
+      const dropdown = document.getElementById(dropdownId);
+      const menu = document.getElementById(dropdownId + '-menu');
+      const isOpen = dropdown.classList.contains('open');
+
+      // Close all other dropdowns
+      document.querySelectorAll('.custom-dropdown').forEach(d => {
+        if (d.id !== dropdownId) {
+          d.classList.remove('open');
+          document.getElementById(d.id + '-menu').style.display = 'none';
+        }
+      });
+
+      // Toggle current dropdown
+      if (isOpen) {
+        dropdown.classList.remove('open');
+        menu.style.display = 'none';
+      } else {
+        dropdown.classList.add('open');
+        menu.style.display = 'block';
+      }
+    }
+
+    function selectCustomDropdown(dropdownId, value, label) {
+      const dropdown = document.getElementById(dropdownId);
+      const trigger = dropdown.querySelector('.custom-dropdown-trigger');
+      const menu = document.getElementById(dropdownId + '-menu');
+      const items = menu.querySelectorAll('.custom-dropdown-item');
+
+      // Update display label
+      trigger.querySelector('.custom-dropdown-value').textContent = label;
+
+      // Update selected state on items
+      items.forEach(item => {
+        item.classList.remove('selected');
+        if (item.dataset.value === value) {
+          item.classList.add('selected');
+        }
+      });
+
+      // Extract field name from dropdown id (issueTypeDropdown -> issue_type)
+      let fieldName = dropdownId.replace('Dropdown', '').replace(/([A-Z])/g, '_$1').toLowerCase();
+      if (fieldName.startsWith('_')) fieldName = fieldName.substring(1);
+
+      // Update form data
+      updateFormData(fieldName, value);
+
+      // Close dropdown
+      dropdown.classList.remove('open');
+      menu.style.display = 'none';
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+      if (!event.target.closest('.custom-dropdown')) {
+        document.querySelectorAll('.custom-dropdown').forEach(d => {
+          d.classList.remove('open');
+          document.getElementById(d.id + '-menu').style.display = 'none';
+        });
+      }
+    });
+
     function validateStep1() {
       formErrors = {};
       if (!formData.name.trim()) formErrors.name = 'Name is required';
