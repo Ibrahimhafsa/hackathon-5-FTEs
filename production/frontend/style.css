@@ -561,22 +561,52 @@ a:hover {
   font-family: 'Inter', sans-serif;
 }
 
-/* Dropdown option styling for visibility */
+/* Dropdown select element styling */
+select.form-select {
+  background-color: rgba(15, 12, 41, 0.95) !important;
+  color: #FFFFFF !important;
+}
+
+/* Dropdown option styling for visibility - with browser compatibility */
 .form-select option {
-  background: rgba(15, 12, 41, 0.95);
-  color: var(--text-primary);
-  padding: 0.75rem;
-  font-weight: 500;
+  background-color: rgba(15, 12, 41, 0.95) !important;
+  background: rgba(15, 12, 41, 0.95) !important;
+  color: #FFFFFF !important;
+  padding: 0.75rem !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
 }
 
+/* Non-hovered options - explicitly bright */
+.form-select option:not(:checked) {
+  background-color: rgba(15, 12, 41, 0.95) !important;
+  color: #FFFFFF !important;
+}
+
+/* Hover state with purple accent */
 .form-select option:hover {
-  background: rgba(124, 58, 237, 0.5);
-  color: var(--text-primary);
+  background-color: rgba(124, 58, 237, 0.6) !important;
+  background: rgba(124, 58, 237, 0.6) !important;
+  color: #FFFFFF !important;
 }
 
+/* Checked/selected state with cyan accent */
 .form-select option:checked {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.6) 0%, rgba(34, 211, 238, 0.4) 100%);
-  color: var(--text-primary);
+  background-color: rgba(34, 211, 238, 0.5) !important;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.6) 0%, rgba(34, 211, 238, 0.5) 100%) !important;
+  color: #FFFFFF !important;
+}
+
+/* Firefox specific styling */
+select.form-select option {
+  background: #1A1A40 !important;
+  color: #FFFFFF !important;
+}
+
+select.form-select option:checked {
+  background: linear-gradient(#4F46E5, #4F46E5) !important;
+  background-color: rgba(34, 211, 238, 0.5) !important;
+  color: #FFFFFF !important;
 }
 
 .form-error {
