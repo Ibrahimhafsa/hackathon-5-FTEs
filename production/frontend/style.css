@@ -561,6 +561,24 @@ a:hover {
   font-family: 'Inter', sans-serif;
 }
 
+/* Dropdown option styling for visibility */
+.form-select option {
+  background: rgba(15, 12, 41, 0.95);
+  color: var(--text-primary);
+  padding: 0.75rem;
+  font-weight: 500;
+}
+
+.form-select option:hover {
+  background: rgba(124, 58, 237, 0.5);
+  color: var(--text-primary);
+}
+
+.form-select option:checked {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.6) 0%, rgba(34, 211, 238, 0.4) 100%);
+  color: var(--text-primary);
+}
+
 .form-error {
   color: #FF6B6B;
   font-size: 0.875rem;
