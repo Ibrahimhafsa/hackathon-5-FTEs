@@ -139,6 +139,36 @@ class SupportFormRequest(BaseModel):
 
 
 # ============================================================================
+# FRONTEND REQUEST MODEL (flat format)
+# ============================================================================
+
+class FrontendSupportFormRequest(BaseModel):
+    """Frontend support form submission model (flat format for UI compatibility)"""
+    customer_name: str = Field(..., min_length=1, max_length=100)
+    customer_email: str = Field(..., min_length=5, max_length=255)
+    company: Optional[str] = Field(None, max_length=200)
+    subject: str = Field(..., min_length=5, max_length=200)
+    description: str = Field(..., min_length=20, max_length=5000)
+    issue_type: str
+    priority: Optional[str] = "medium"
+    channel: Optional[str] = "web_form"
+
+    def to_support_form_request(self) -> 'SupportFormRequest':
+        """Convert flat format to nested SupportFormRequest"""
+        return SupportFormRequest(
+            contact=ContactInfo(
+                name=self.customer_name,
+                email=self.customer_email,
+                company=self.company
+            ),
+            subject=self.subject,
+            description=self.description,
+            issue_type=IssueTypeEnum(self.issue_type),
+            priority=PriorityEnum(self.priority) if self.priority else PriorityEnum.MEDIUM
+        )
+
+
+# ============================================================================
 # RESPONSE MODELS
 # ============================================================================
 
@@ -505,11 +535,13 @@ def create_web_form_router(handler: Optional[WebFormHandler] = None, db_pool=Non
         description="Submit a customer support request via web form"
     )
     async def submit_support_form(
-        form_data: SupportFormRequest,
+        form_data: FrontendSupportFormRequest,
         x_forwarded_for: Optional[str] = Header(None)
     ) -> SupportFormResponse:
         """
-        Submit support form.
+        Submit support form with flat field format (for frontend compatibility).
+
+        Converts flat format to nested format and processes normally.
 
         Endpoint: POST /api/forms/support
 
@@ -517,11 +549,9 @@ def create_web_form_router(handler: Optional[WebFormHandler] = None, db_pool=Non
             curl -X POST http://localhost:8000/api/forms/support \\
               -H "Content-Type: application/json" \\
               -d '{
-                "contact": {
-                  "name": "John Doe",
-                  "email": "john@example.com",
-                  "company": "Acme Corp"
-                },
+                "customer_name": "John Doe",
+                "customer_email": "john@example.com",
+                "company": "Acme Corp",
                 "subject": "Bug report",
                 "description": "Long description...",
                 "issue_type": "bug_report",
@@ -531,12 +561,15 @@ def create_web_form_router(handler: Optional[WebFormHandler] = None, db_pool=Non
         Returns:
             SupportFormResponse with ticket ID and next steps
         """
+        # Convert to nested format
+        nested_form_data = form_data.to_support_form_request()
+
         # Log submission
         client_ip = x_forwarded_for.split(',')[0] if x_forwarded_for else 'unknown'
-        logger.info(f"Form submission from {client_ip}: {form_data.contact.email}")
+        logger.info(f"Form submission from {client_ip}: {nested_form_data.contact.email}")
 
         # Process submission
-        response = await form_handler.process_form_submission(form_data)
+        response = await form_handler.process_form_submission(nested_form_data)
 
         # Set status code based on response
         status_code = 200 if response.status == "success" else 400

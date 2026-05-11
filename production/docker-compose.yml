@@ -203,6 +203,7 @@ services:
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-AC00000000000000000000000000000000}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-test-token}
       TWILIO_WHATSAPP_NUMBER: ${TWILIO_WHATSAPP_NUMBER:-+1234567890}
+      KAFKA_ENABLED: "true"
     volumes:
       - ./production:/app/production
       - api_logs:/app/logs
@@ -333,6 +334,51 @@ services:
         max-size: "20m"
         max-file: "5"
 
+  # ============================================================================
+  # WHATSAPP DELIVERY SERVICE
+  # ============================================================================
+  whatsapp-delivery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: techcorp-whatsapp-delivery
+    hostname: whatsapp-delivery
+    depends_on:
+      kafka:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    command: -m services.whatsapp_delivery
+    env_file: .env
+    environment:
+      ENVIRONMENT: production
+      LOG_LEVEL: info
+      DEBUG: "false"
+
+      # Kafka
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_TOPIC_RESPONSES: agent-responses
+      KAFKA_CONSUMER_GROUP_WHATSAPP: whatsapp-delivery
+      KAFKA_AUTO_OFFSET_RESET: earliest
+      KAFKA_STARTUP_RETRIES: 10
+      KAFKA_RETRY_DELAY_MS: 1000
+
+      # Twilio Configuration
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_WHATSAPP_NUMBER: ${TWILIO_WHATSAPP_NUMBER:-+1234567890}
+    volumes:
+      - ./production:/app/production
+      - whatsapp_logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - techcorp-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
+
 # ============================================================================
 # VOLUMES
 # ============================================================================
@@ -346,6 +392,8 @@ volumes:
   worker_logs:
     driver: local
   email_logs:
+    driver: local
+  whatsapp_logs:
     driver: local
 
 # ============================================================================

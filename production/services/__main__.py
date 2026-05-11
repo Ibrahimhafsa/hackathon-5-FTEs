@@ -1,7 +1,9 @@
 """
 Services module entry point.
 
-Allows running with: python -m services.email_delivery
+Allows running with:
+- python -m services.email_delivery
+- python -m services.whatsapp_delivery
 """
 
 import asyncio

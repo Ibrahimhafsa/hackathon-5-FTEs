@@ -389,7 +389,7 @@
     async function handleSubmit() {
       if (!validateStep2()) { renderForm(); return; }
       try {
-        const response = await fetch('/api/forms/support', {
+        const response = await fetch('http://localhost:8000/api/forms/support', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ customer_name: formData.name, customer_email: formData.email, company: formData.company, subject: formData.subject, issue_type: formData.issue_type, priority: formData.priority, description: formData.description, channel: currentChannel || 'web_form' }),

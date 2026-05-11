@@ -157,7 +157,7 @@ class KafkaProducerClient:
             message_bytes = json.dumps(message).encode("utf-8")
             key_bytes = key.encode("utf-8") if key else None
 
-            # Send and wait for confirmation
+            # Send and wait for confirmation from broker
             record_metadata = await self.producer.send_and_wait(
                 topic=topic,
                 value=message_bytes,
@@ -221,14 +221,16 @@ class KafkaProducerClient:
 class KafkaConsumerClient:
     """Async Kafka consumer for processing messages"""
 
-    def __init__(self, topics: list = None):
+    def __init__(self, topics: list = None, group_id: str = None):
         """
         Initialize consumer (not started yet).
 
         Args:
             topics: List of topics to subscribe to
+            group_id: Kafka consumer group ID (uses KafkaConfig.GROUP_ID if not provided)
         """
         self.topics = topics or [KafkaConfig.TOPIC_INCOMING_MESSAGES]
+        self.group_id = group_id or KafkaConfig.GROUP_ID
         self.consumer: Optional[AIOKafkaConsumer] = None
         self.is_running = False
 
@@ -245,7 +247,7 @@ class KafkaConsumerClient:
                 self.consumer = AIOKafkaConsumer(
                     *self.topics,
                     bootstrap_servers=KafkaConfig.BROKERS,
-                    group_id=KafkaConfig.GROUP_ID,
+                    group_id=self.group_id,
                     auto_offset_reset=KafkaConfig.AUTO_OFFSET_RESET,
                     max_poll_records=KafkaConfig.CONSUMER_MAX_POLL_RECORDS,
                     session_timeout_ms=KafkaConfig.CONSUMER_SESSION_TIMEOUT_MS,
@@ -371,11 +373,11 @@ def get_producer() -> KafkaProducerClient:
     return _producer_instance
 
 
-def get_consumer(topics: list = None) -> KafkaConsumerClient:
+def get_consumer(topics: list = None, group_id: str = None) -> KafkaConsumerClient:
     """Get or create consumer singleton"""
     global _consumer_instance
     if _consumer_instance is None:
-        _consumer_instance = KafkaConsumerClient(topics=topics)
+        _consumer_instance = KafkaConsumerClient(topics=topics, group_id=group_id)
     return _consumer_instance
 
 
